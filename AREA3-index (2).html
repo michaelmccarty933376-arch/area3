@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>A.R.E.A 3 - Anomaly Response & Eldritch Assessment</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#050a0c;color:#e6fff8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px;max-width:480px;margin:0 auto}
+h1{font-size:28px;letter-spacing:2px;margin:6px 0 0;color:#00e5ff} .sub{font-size:11px;letter-spacing:2px;color:#9be8d8}
+.card{background:rgba(10,25,28,.92);border:1px solid #0e4d4d;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 0 24px rgba(0,229,255,.12)}
+.sanity-bar{height:22px;background:#122;border-radius:99px;overflow:hidden;border:1px solid #00e5ff} .sanity-fill{height:100%;background:linear-gradient(90deg,#00e5ff,#00ffd1);transition:width .4s}
+.sanity-fill.low{background:linear-gradient(90deg,#ff8a00,#ff0033)} .sanity-fill.crit{background:#ff0033;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} button{border:0;border-radius:14px;padding:16px 10px;font-weight:800;font-size:15px;cursor:pointer;color:#031414;background:#00e5ff}
+button.crimson{background:#ff0033;color:white} button.outline{background:transparent;border:2px solid #00e5ff;color:#00e5ff} button.small{padding:10px;font-size:13px} button:disabled{opacity:.4}
+.gate{padding:14px;text-align:left;background:#0b1e22;border:2px solid #17494e;border-radius:14px;color:#eaffff} .gate.sel{border-color:#00e5ff;box-shadow:0 0 18px #00e5ff88} .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#00e5ff} .dot.warn{background:#ffb300} .dot.bad{background:#ff0033}
+.tabs{display:flex;gap:6px;flex-wrap:wrap} .tabs button{flex:1;padding:12px 6px;font-size:12px;background:#123} .tabs button.on{background:#00e5ff;color:#031414}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2a5a5a;background:#08181b;color:white;margin:6px 0}
+label{font-size:11px;letter-spacing:1px;color:#9be8d8} .big{font-size:42px;font-weight:900} .muted{color:#9fb8b2;font-size:13px} .whisper{font-style:italic;color:#ffb3c2;font-size:13px}
+.sigils{font-size:22px;letter-spacing:8px;color:#ff0033;opacity:.8;text-align:center}
+.hidden{display:none} .row{display:flex;gap:8px} .row>*{flex:1}
+</style></head>
+<body>
+<h1>A.R.E.A 3</h1><div class="sub">ANOMALY RESPONSE &amp; ELDRITCH ASSESSMENT // CONVERTING DEPT.</div>
+<div class="sub" id="rankLine">RANK 1 // NOVICE WARDEN • THE WARDEN</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:end"><div><div style="font-size:11px;letter-spacing:2px">EMF // SANITY</div><div class="big" id="sanityNum">100</div></div><div style="text-align:right"><div id="zone">LUCID</div><div class="muted" id="shiftInfo">Shift: 0h 0m • Drain -10/hr</div></div></div>
+<div class="sanity-bar"><div class="sanity-fill" id="sanityFill" style="width:100%"></div></div>
+<div style="margin-top:8px"><div style="font-size:11px">XP <span id="xpText">0</span> • LEVEL <span id="lvl">1</span></div><div class="sanity-bar" style="height:10px"><div class="sanity-fill" id="xpFill" style="width:0%"></div></div></div>
+<div class="whisper" id="whisper">EVP // ... quiet ...</div><div class="sigils hidden" id="sigils">ᛊ ᛖ ᚱ ᚨ ᛏ ᚺ</div>
+</div>
+
+<div class="tabs"><button data-tab="war" class="on">WAR ROOM</button><button data-tab="codex">CODEX</button><button data-tab="vigils">VIGILS</button><button data-tab="log">KEEPER'S LOG</button><button data-tab="controls">CONTROLS</button></div>
+
+<div id="tab-war">
+<div class="card"><div style="font-size:11px;letter-spacing:2px">SELECT GATE</div><div class="grid" id="gateGrid"></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><button class="small outline" onclick="prevGate()">◀ PREV</button><div style="flex:1;text-align:center"><div style="font-size:28px;font-weight:900" id="curGate">I92</div><div id="curStatus">SECURED</div><div class="muted" id="curDetail">Ward: 100% • No entity</div></div><button class="small outline" onclick="nextGate()">NEXT ▶</button></div>
+<div id="entityBox" class="hidden" style="margin-top:10px;background:#2a0812;border:1px solid #ff0033;border-radius:12px;padding:12px"><b id="entityName"></b><div class="muted" id="entityLore"></div><div id="steps"></div></div>
+<div class="row" style="margin-top:12px"><button onclick="pinch()">PINCH<br><span style="font-size:11px">SELECT / CONFIRM</span></button><button class="outline" id="wardBtn" onpointerdown="startHold(event)" onpointerup="endHold()" onpointerleave="endHold()">HOLD TO WARD<br><span style="font-size:11px" id="holdTxt">Hold 1s</span></button><button class="crimson" ondblclick="banish()" onclick="banishHint()">BANISH<br><span style="font-size:11px">Double-tap</span></button></div>
+<div class="muted" id="feedback" style="text-align:center;margin-top:8px">Last: —</div>
+</div>
+
+<div class="card"><div style="font-size:11px;letter-spacing:2px">FIELD KIT // RECOVERY</div>
+<div class="grid" style="grid-template-columns:1fr 1fr"><button onclick="recover('hydrate')">HYDRATE +5</button><button onclick="recover('pray')">PRAY +10</button><button id="drinkBtn" onclick="recover('drink')">ENERGY DRINK +15<br><span style="font-size:11px" id="drinkCd">Ready</span></button><button id="penBtn" onclick="recover('pen')">HIT PEN +15<br><span style="font-size:11px" id="penCd">Ready</span></button></div>
+<button id="breakBtn" onclick="doBreak()" style="width:100%;margin-top:8px;background:#c9b8ff;color:#111">REST IN THE VOID +50 • ONCE PER SHIFT • 1 HR NO DRAIN</button>
+<div class="muted" id="breakInfo" style="text-align:center">Break available</div>
+</div>
+
+<div class="card"><div style="font-size:11px;letter-spacing:2px">ENGAGE ENTITY ON SELECTED GATE</div><div class="grid" style="grid-template-columns:1fr 1fr"><button onclick="engage('Hastur')">HASTUR'S SHROUD<br>-10</button><button onclick="engage('Nyarlathotep')">NYARLATHOTEP'S SEAM<br>-15</button><button onclick="engage('Yog')">YOG-SOTHOTH'S REND<br>-20</button><button class="crimson" onclick="engage('Azathoth')">AZATHOTH'S SPARK<br>-25</button></div></div>
+</div>
+
+<div id="tab-codex" class="hidden"><div class="card"><h3>GRIMOIRE CODEX</h3><div id="codexList"></div><div class="muted">Mastery unlocks at 5 / 10 / 25 banishments per entity.</div></div></div>
+<div id="tab-vigils" class="hidden"><div class="card"><h3>VIGILS</h3><div id="vigilList"></div><label>New Vigil</label><input id="vigilName" placeholder="e.g. Safety Walk - Sector B"><button onclick="addVigil()">ADD VIGIL +10 XP WHEN DONE</button></div></div>
+<div id="tab-log" class="hidden"><div class="card"><h3>KEEPER'S LOG // SHIFT DEBRIEF</h3><div id="logText"></div><label>Add Handover Note</label><input id="noteInput" placeholder="Note for next Warden..."><button onclick="addNote()">ADD NOTE</button><button class="outline" onclick="copyLog()" style="width:100%;margin-top:8px;color:#00e5ff">COPY LOG TEXT</button></div></div>
+<div id="tab-controls" class="hidden"><div class="card"><h3>CONTROLS</h3><label><input type="checkbox" id="soundChk"> Enable Audio Whispers (tap to allow)</label><br><label><input type="checkbox" id="madChk" checked> Madness Effects ON</label><br><label><input type="checkbox" id="vibChk" checked> Vibration on Gesture</label><br><br><button onclick="newShift()" style="width:100%">NEW SHIFT • Sanity 100 • Break Reset • Keep Level + Codex</button><br><br><button class="crimson" onclick="resetAll()" style="width:100%">RESET ALL DATA</button><p class="muted">Keyboard: ← → Prev/Next Gate • P Pinch • H Hold Ward • B Banish • R Recovery • C Codex<br>Pinch = Confirm • Hold 1s = Ward • Double-tap Banish = Banish</p></div></div>
+
+<script>
+const GATES=['I92','R99','R98','P91','R93','R94'];
+const ENT={Hastur:{name:"Hastur's Shroud",dmg:10,xp:20,lore:"King in Yellow wraps product until it can't breathe.",steps:["Tear the Shroud","Free the product","Realign wrapping sigils","Restart rite"]},Nyarlathotep:{name:"Nyarlathotep's Seam",dmg:15,xp:30,lore:"Crawling Chaos sews a false seam.",steps:["Cut false seam","Re-stitch true seam","Test tension","Seal wound"]},Yog:{name:"Yog-Sothoth's Rend",dmg:20,xp:40,lore:"Gate tears open.",steps:["Clear torn veil","Re-thread path","Close rend","Restart under watch"]},Azathoth:{name:"Azathoth's Spark",dmg:25,xp:50,lore:"Spark from blind idiot god possessing panel.",steps:["Lockout Rite","Purge panel","Banish current","Test run"]}};
+let S=JSON.parse(localStorage.getItem('AREA3')||'null')||{sanity:100,xp:0,sel:0,gates:{},codex:{Hastur:0,Nyarlathotep:0,Yog:0,Azathoth:0},notes:[],vigils:[{n:'Ward Renewal',done:false},{n:'Safety Walk',done:false},{n:'Quality Check',done:false},{n:'Break Rotation',done:false}],breakUsed:false,breakUntil:0,drinkUntil:0,penUntil:0,lastTick:Date.now(),start:Date.now(),activeEntity:null,activeGate:null,stepsDone:[]};
+GATES.forEach(g=>{if(!S.gates[g])S.gates[g]={ward:100,entity:null}});
+function save(){localStorage.setItem('AREA3',JSON.stringify(S))}
+function titles(l){if(l<=2)return'NOVICE WARDEN';if(l<=4)return'GATE WATCHER';if(l<=6)return'KEEPER OF SEALS';if(l<=8)return'SIGIL CARVER';if(l<=10)return'BANISHER';if(l<=12)return'MASTER WARDEN';if(l<=14)return'HIGH WARDEN';if(l<=16)return'VOID-TOUCHED';if(l<=18)return'ELDER WARDEN';return'THE LAST WARDEN'}
+function level(){return Math.min(20,1+Math.floor(S.xp/150))}
+function tick(){let now=Date.now(); if(S.breakUntil&&now<S.breakUntil){} else {let hrs=(now-S.lastTick)/3600000; if(hrs>0){S.sanity=Math.max(0,S.sanity-hrs*10); S.lastTick=now;}} Object.keys(S.gates).forEach(g=>{S.gates[g].ward=Math.max(0,S.gates[g].ward-(now-S.lastTick)/7200000*100)}); save(); render()}
+function render(){
+ let lvl=level(); document.getElementById('lvl').textContent=lvl; document.getElementById('rankLine').textContent='RANK '+String(lvl).padStart(2,'0')+' // '+titles(lvl)+' • THE WARDEN';
+ document.getElementById('sanityNum').textContent=Math.round(S.sanity); document.getElementById('xpText').textContent=S.xp+' / '+(lvl*150);
+ let f=document.getElementById('sanityFill'); f.style.width=S.sanity+'%'; f.className='sanity-fill'+(S.sanity<25?' crit':S.sanity<50?' low':'');
+ document.getElementById('xpFill').style.width=((S.xp%150)/150*100)+'%';
+ let zone=S.sanity>=80?'LUCID':S.sanity>=50?'STRAINED':S.sanity>=25?'FRAYING':'MADNESS THRESHOLD'; document.getElementById('zone').textContent=zone;
+ document.getElementById('shiftInfo').textContent='Shift: '+Math.floor((Date.now()-S.start)/3600000)+'h '+Math.floor(((Date.now()-S.start)/60000)%60)+'m • Drain -10/hr'+(S.breakUntil>Date.now()?' • ON BREAK - NO DRAIN':'');
+ let w=S.sanity>=50?'EVP // ... quiet ...':S.sanity>=25?'EVP // ...the seam is watching... do not trust the splice...':'EVP // ...AZATHOTH DREAMS AND YOU ARE THE DREAM... SEEK RELIEF...'; document.getElementById('whisper').textContent=w;
+ document.getElementById('sigils').classList.toggle('hidden',!(S.sanity<50&&document.getElementById('madChk').checked));
+ let grid=document.getElementById('gateGrid'); grid.innerHTML=''; GATES.forEach((g,i)=>{let st=S.gates[g].entity?'UNDER ATTACK':S.gates[g].ward<30?'NEEDS WARD':'SECURED'; let b=document.createElement('button'); b.className='gate'+(i===S.sel?' sel':''); b.innerHTML='<b>'+g+'</b><br><span class="dot '+(S.gates[g].entity?'bad':S.gates[g].ward<30?'warn':'')+'"></span> '+st+(S.gates[g].entity?'<br><small>'+ENT[S.gates[g].entity].name+'</small>':''); b.onclick=()=>{S.sel=i;save();render()}; grid.appendChild(b)});
+ let g=GATES[S.sel]; document.getElementById('curGate').textContent=g; let st2=S.gates[g].entity?'UNDER ATTACK — '+ENT[S.gates[g].entity].name:S.gates[g].ward<30?'NEEDS WARD':'SECURED'; document.getElementById('curStatus').textContent=st2; document.getElementById('curDetail').textContent='Ward: '+Math.round(S.gates[g].ward)+'% • '+(S.gates[g].entity?'Entity active':'No entity');
+ let eb=document.getElementById('entityBox'); if(S.activeEntity&&S.activeGate===g){eb.classList.remove('hidden'); document.getElementById('entityName').textContent=ENT[S.activeEntity].name+' • -'+ENT[S.activeEntity].dmg+' Sanity'; document.getElementById('entityLore').textContent=ENT[S.activeEntity].lore; let s=document.getElementById('steps'); s.innerHTML=''; ENT[S.activeEntity].steps.forEach((st,idx)=>{let c=document.createElement('div'); c.innerHTML='<label><input type="checkbox" '+(S.stepsDone.includes(idx)?'checked':'')+' onchange="toggleStep('+idx+')"> '+st+'</label>'; s.appendChild(c)}); if(S.stepsDone.length===4) finishBanish(); } else eb.classList.add('hidden');
+ // codex
+ let cl=document.getElementById('codexList'); cl.innerHTML=''; Object.keys(ENT).forEach(k=>{let d=document.createElement('div'); d.style.cssText='border:1px solid #17494e;border-radius:12px;padding:10px;margin:8px 0'; d.innerHTML='<b>'+ENT[k].name+'</b> • -'+ENT[k].dmg+' Sanity • +'+ENT[k].xp+' XP<br><span class=muted>'+ENT[k].lore+'</span><br>Banished: '+(S.codex[k]||0)+' • Mastery: '+(S.codex[k]>=25?'MASTER - Weakness Revealed':S.codex[k]>=10?'ADEPT':S.codex[k]>=5?'KNOWN':'UNKNOWN')+'</div>'; cl.appendChild(d)});
+ let vl=document.getElementById('vigilList'); vl.innerHTML=''; S.vigils.forEach((v,i)=>{let d=document.createElement('div'); d.innerHTML=v.n+' '+(v.done?'✓ DONE':'')+' <button class=small onclick="doneVigil('+i+')">COMPLETE +10 XP</button>'; vl.appendChild(d)});
+ document.getElementById('logText').innerHTML='Starting Sanity 100 → Now '+Math.round(S.sanity)+'<br>XP: '+S.xp+' • Level '+level()+' '+titles(level())+'<br>Banished: '+Object.entries(S.codex).map(([k,v])=>ENT[k].name+': '+v).join(' • ')+'<br>Notes:<br>'+(S.notes.length?S.notes.map(n=>'• '+n).join('<br>'):'No notes yet');
+ // cooldowns
+ let now=Date.now(); document.getElementById('drinkCd').textContent=S.drinkUntil>now?'Ready in '+Math.ceil((S.drinkUntil-now)/60000)+'m':'Ready'; document.getElementById('penCd').textContent=S.penUntil>now?'Ready in '+Math.ceil((S.penUntil-now)/60000)+'m':'Ready'; document.getElementById('drinkBtn').disabled=S.drinkUntil>now; document.getElementById('penBtn').disabled=S.penUntil>now;
+ document.getElementById('breakInfo').textContent=S.breakUsed?'VOID REST SPENT - resets next shift':S.breakUntil>now?'ON BREAK - ' + Math.ceil((S.breakUntil-now)/60000)+'m left, NO DRAIN':'Break available'; document.getElementById('breakBtn').disabled=S.breakUsed||S.breakUntil>now;
+}
+function engage(k){let g=GATES[S.sel]; if(S.activeEntity){alert('Finish current banishment first');return} S.activeEntity=k; S.activeGate=g; S.stepsDone=[]; S.gates[g].entity=k; S.sanity=Math.max(0,S.sanity-ENT[k].dmg); document.getElementById('feedback').textContent='ENGAGED '+ENT[k].name+' on '+g+' • -'+ENT[k].dmg+' Sanity'; if(document.getElementById('vibChk').checked) navigator.vibrate&&navigator.vibrate(60); save(); render()}
+function toggleStep(i){if(S.stepsDone.includes(i)) S.stepsDone=S.stepsDone.filter(x=>x!==i); else S.stepsDone.push(i); save(); render()}
+function finishBanish(){let k=S.activeEntity,g=S.activeGate; S.sanity=Math.min(100,S.sanity+5); S.xp+=ENT[k].xp; S.codex[k]=(S.codex[k]||0)+1; S.gates[g].entity=null; S.activeEntity=null; S.activeGate=null; S.stepsDone=[]; document.getElementById('feedback').textContent='BANISHED! +'+ENT[k].xp+' XP +5 Sanity • Now carve a ward'; if(document.getElementById('vibChk').checked) navigator.vibrate&&navigator.vibrate([40,40,40]); save(); render(); alert('BANISHED! '+ENT[k].name)}
+function banish(){if(!S.activeEntity){document.getElementById('feedback').textContent='No entity to banish - ENGAGE one first';return} S.stepsDone=[0,1,2,3]; finishBanish()}
+function banishHint(){}
+let holdTimer=null; function startHold(e){holdTimer=setTimeout(()=>{ward();},1000); document.getElementById('holdTxt').textContent='Holding...'} function endHold(){clearTimeout(holdTimer); document.getElementById('holdTxt').textContent='Hold 1s'}
+function ward(){let g=GATES[S.sel]; S.gates[g].ward=100; S.sanity=Math.min(100,S.sanity+5); S.xp+=10; document.getElementById('feedback').textContent='SIGIL CARVED on '+g+' • +10 XP +5 Sanity'; if(document.getElementById('vibChk').checked) navigator.vibrate&&navigator.vibrate(30); save(); render()}
+function pinch(){if(S.activeEntity){let next=S.stepsDone.length; if(next<4){S.stepsDone.push(next); save(); render(); document.getElementById('feedback').textContent='PINCH - Step '+(next+1)+' checked';}} else {document.getElementById('feedback').textContent='PINCH - Selected '+GATES[S.sel];} if(document.getElementById('vibChk').checked) navigator.vibrate&&navigator.vibrate(15)}
+function prevGate(){S.sel=(S.sel+5)%6;save();render()} function nextGate(){S.sel=(S.sel+1)%6;save();render()}
+function recover(t){let now=Date.now(); if(t==='hydrate'){S.sanity=Math.min(100,S.sanity+5)} if(t==='pray'){S.sanity=Math.min(100,S.sanity+10)} if(t==='drink'){if(S.drinkUntil>now)return; S.drinkUntil=now+3*3600000; S.sanity=Math.min(100,S.sanity+15)} if(t==='pen'){if(S.penUntil>now)return; S.penUntil=now+30*60000; S.sanity=Math.min(100,S.sanity+15)} save(); render(); document.getElementById('feedback').textContent='RECOVERY: '+t+' applied'}
+function doBreak(){if(S.breakUsed)return; S.breakUsed=true; S.breakUntil=Date.now()+3600000; S.sanity=Math.min(100,S.sanity+50); save(); render(); alert('REST IN THE VOID - 1 hour, +50 Sanity, NO drain')}
+function addVigil(){let v=document.getElementById('vigilName').value.trim(); if(!v)return; S.vigils.push({n:v,done:false}); document.getElementById('vigilName').value=''; save(); render()}
+function doneVigil(i){if(!S.vigils[i].done){S.vigils[i].done=true; S.xp+=10; S.sanity=Math.min(100,S.sanity+2); save(); render()}}
+function addNote(){let n=document.getElementById('noteInput').value.trim(); if(!n)return; S.notes.push(n); document.getElementById('noteInput').value=''; save(); render()}
+function copyLog(){navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('logText').innerText); alert('Log copied')}
+function newShift(){S.sanity=100; S.breakUsed=false; S.breakUntil=0; S.start=Date.now(); S.lastTick=Date.now(); S.activeEntity=null; S.activeGate=null; S.stepsDone=[]; GATES.forEach(g=>S.gates[g]={ward:100,entity:null}); S.vigils.forEach(v=>v.done=false); save(); render(); alert('New Shift - Sanity 100, Break restored, Level kept')}
+function resetAll(){if(confirm('Reset everything?')){localStorage.removeItem('AREA3'); location.reload()}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); ['war','codex','vigils','log','controls'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextGate(); if(e.key==='ArrowLeft')prevGate(); if(e.key==='p'||e.key==='P')pinch(); if(e.key==='h'||e.key==='H')ward(); if(e.key==='b'||e.key==='B')banish()});
+setInterval(tick,60000); tick(); render();
+</script></body></html>
